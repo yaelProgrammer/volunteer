@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>מערכת מתנדבות - מסך הקרנה</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      direction: rtl;
+      position: relative;
+    }
+    
+    #backgroundImage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 0.5s ease;
+    }
+    
+    #backgroundImage.beat-pulse {
+      animation: bgPulse var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    #backgroundImage.beat-shake {
+      animation: bgShake var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    @keyframes bgPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    
+    @keyframes bgShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1;
+    }
+    
+    .content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 2vh 2vw;
+    }
+    
+    .header {
+      text-align: center;
+      flex-shrink: 0;
+      margin-bottom: 2vh;
+    }
+    
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 5rem);
+      color: white;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7);
+      animation: fadeInDown 1s;
+    }
+    
+    .header h1.beat-pulse {
+      animation: titlePulse var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    .header h1.beat-glow {
+      animation: titleGlow var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    @keyframes titlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7); }
+      50% { text-shadow: 0 4px 60px rgba(255, 255, 255, 0.5), 0 0 100px rgba(255, 255, 255, 0.3); }
+    }
+    
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 3vw;
+      flex-shrink: 0;
+      margin-bottom: 2vh;
+    }
+    
+    .stat-box {
+      background: rgba(255, 255, 255, 0.95);
+      padding: clamp(15px, 2vh, 30px) clamp(25px, 4vw, 60px);
+      border-radius: clamp(15px, 2vw, 30px);
+      text-align: center;
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s;
+    }
+    
+    .stat-box.beat-pulse {
+      animation: boxPulse var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    .stat-box.beat-glow {
+      animation: boxGlow var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    .stat-box.beat-shake {
+      animation: boxShake var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    @keyframes boxPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes boxGlow {
+      0%, 100% { box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4); }
+      50% { box-shadow: 0 10px 80px rgba(255, 255, 255, 0.4), 0 0 60px rgba(255, 255, 255, 0.2); }
+    }
+    
+    @keyframes boxShake {
+      0%, 100% { transform: translateY(0); }
+      25% { transform: translateY(-3px); }
+      75% { transform: translateY(3px); }
+    }
+    
+    .stat-label {
+      font-size: clamp(0.8rem, 1.5vw, 1.2rem);
+      color: #4a5568;
+      margin-bottom: 0.5vh;
+    }
+    
+    .stat-value {
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: bold;
+      color: #667eea;
+    }
+    
+    .categories-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 45vw), 1fr));
+      gap: 2vw;
+      min-height: 0;
+    }
+    
+    .category-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: clamp(15px, 2vw, 25px);
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.3s;
+      min-height: 0;
+    }
+    
+    .category-card.beat-pulse {
+      animation: cardPulse var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    .category-card.beat-glow {
+      animation: cardGlow var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    .category-card.beat-shake {
+      animation: cardShake var(--beat-speed, 1s) ease-in-out infinite;
+    }
+    
+    @keyframes cardPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    
+    @keyframes cardGlow {
+      0%, 100% { box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4); }
+      50% { box-shadow: 0 10px 80px var(--card-color, rgba(255, 255, 255, 0.5)); }
+    }
+    
+    @keyframes cardShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-0.5deg); }
+      75% { transform: rotate(0.5deg); }
+    }
+    
+    .category-header {
+      padding: clamp(12px, 2vh, 20px) clamp(15px, 2vw, 25px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    
+    .category-title {
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: bold;
+      color: white;
+      padding: clamp(8px, 1vh, 12px) clamp(12px, 1.5vw, 20px);
+      border-radius: clamp(8px, 1vw, 15px);
+    }
+    
+    .category-count {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: bold;
+    }
+    
+    .volunteers-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 clamp(15px, 2vw, 25px) clamp(15px, 2vh, 20px);
+      min-height: 0;
+    }
+    
+    .volunteers-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .volunteers-scroll::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    
+    .volunteers-scroll::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+    
+    .volunteers-scroll::-webkit-scrollbar-thumb:hover {
+      background: #a1a1a1;
+    }
+    
+    .volunteer-name {
+      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.5vw, 16px);
+      background: #f7fafc;
+      border-radius: clamp(8px, 1vw, 12px);
+      font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+      border-right: 4px solid;
+      margin-bottom: clamp(8px, 1vh, 12px);
+      animation: fadeIn 0.5s;
+    }
+    
+    .volunteer-name.new {
+      animation: bounceIn 0.6s;
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+    }
+    
+    /* פופאפ מתנדבת חדשה */
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      padding: clamp(30px, 5vh, 60px) clamp(40px, 6vw, 80px);
+      border-radius: clamp(20px, 3vw, 40px);
+      box-shadow: 0 20px 100px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      text-align: center;
+      min-width: min(80vw, 500px);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .popup.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+    
+    .popup h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      margin-bottom: 2vh;
+      color: #1a202c;
+      animation: pulse 0.5s infinite alternate;
+    }
+    
+    .popup .volunteer-name-big {
+      font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+      font-weight: bold;
+      margin-bottom: 2vh;
+      animation: bounceIn 0.6s;
+    }
+    
+    .popup .areas-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(8px, 1.5vw, 15px);
+      justify-content: center;
+    }
+    
+    .popup .area-badge {
+      padding: clamp(8px, 1.2vh, 12px) clamp(16px, 2vw, 25px);
+      border-radius: 25px;
+      color: white;
+      font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+      font-weight: 600;
+      animation: slideUp 0.5s backwards;
+    }
+    
+    .popup .area-badge:nth-child(1) { animation-delay: 0.1s; }
+    .popup .area-badge:nth-child(2) { animation-delay: 0.2s; }
+    .popup .area-badge:nth-child(3) { animation-delay: 0.3s; }
+    .popup .area-badge:nth-child(4) { animation-delay: 0.4s; }
+    
+    /* זיקוקים */
+    .firework {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+    }
+    
+    .firework-particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: explode 1.5s ease-out forwards;
+    }
+    
+    @keyframes explode {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0);
+      }
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.2);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* כפתור הפעלת שמע */
+    .audio-prompt {
+      position: fixed;
+      bottom: 3vh;
+      left: 3vw;
+      background: rgba(255, 255, 255, 0.95);
+      padding: clamp(12px, 2vh, 20px) clamp(20px, 3vw, 35px);
+      border-radius: clamp(12px, 1.5vw, 20px);
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s;
+      font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+      font-weight: 600;
+    }
+    
+    .audio-prompt:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .audio-prompt.hidden {
+      display: none;
+    }
+    
+    /* Responsive adjustments for very large screens (LED walls) */
+    @media (min-width: 1920px) {
+      .content {
+        padding: 3vh 3vw;
+      }
+      
+      .categories-container {
+        gap: 2.5vw;
+      }
+    }
+    
+    @media (min-width: 3840px) {
+      .content {
+        padding: 4vh 4vw;
+      }
+      
+      .volunteer-name {
+        font-size: 1.8rem;
+        padding: 20px 30px;
+      }
+      
+      .category-title {
+        font-size: 2.5rem;
+      }
+      
+      .category-count {
+        font-size: 5rem;
+      }
+    }
+    
+    /* Portrait mode (for vertical LED screens) */
+    @media (orientation: portrait) {
+      .categories-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 2vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <img id="backgroundImage" style="display: none;">
+  <div class="overlay"></div>
+  
+  <div class="content">
+    <div class="header">
+      <h1 id="displayTitle">מערכת ניהול מתנדבות</h1>
+    </div>
+    
+    <div class="stats">
+      <div class="stat-box" id="statBox1">
+        <div class="stat-label">סך הכל מתנדבות</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-box" id="statBox2">
+        <div class="stat-label" id="goalLabel">אחוז יעד</div>
+        <div class="stat-value"><span id="percentage">0</span>%</div>
+      </div>
+    </div>
+    
+    <div class="categories-container" id="categoriesContainer"></div>
+  </div>
+  
+  <div class="popup" id="popup">
+    <h2 id="welcomeText">ברוכה הבאה!</h2>
+    <div class="volunteer-name-big" id="popupName"></div>
+    <div class="areas-list" id="popupAreas"></div>
+  </div>
+  
+  <div class="audio-prompt" id="audioPrompt" onclick="enableAudio()">
+    לחץ להפעלת צלילים ומוזיקה
+  </div>
+  
+  <!-- Hidden audio elements -->
+  <audio id="bgMusicAudio" loop></audio>
+  <audio id="volunteerSoundAudio"></audio>
+  
+  <script>
+    let areas = [];
+    let textSettings = {};
+    let displaySettings = {};
+    let volunteers = [];
+    let colors = {};
+    let lastVolunteerCount = 0;
+    let audioContext = null;
+    let audioEnabled = false;
+    let bgMusicPlaying = false;
+    
+    // הפעלת אודיו
+    function enableAudio() {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      audioEnabled = true;
+      document.getElementById('audioPrompt').classList.add('hidden');
+      
+      // התחל מוזיקת רקע אם יש
+      startBackgroundMusic();
+    }
+    
+    function startBackgroundMusic() {
+      if (!audioEnabled) return;
+      
+      const bgMusic = localStorage.getItem('backgroundMusic');
+      if (bgMusic) {
+        const audio = document.getElementById('bgMusicAudio');
+        audio.src = bgMusic;
+        audio.volume = (displaySettings.bgMusicVolume || 50) / 100;
+        audio.play().catch(e => console.log('Background music autoplay blocked'));
+        bgMusicPlaying = true;
+        
+        // התחל אנימציות לקצב
+        startBeatAnimations();
+      }
+    }
+    
+    function startBeatAnimations() {
+      const animation = displaySettings.beatAnimation || 'pulse';
+      if (animation === 'none') return;
+      
+      // קביעת מהירות האנימציה
+      const speeds = {
+        slow: '2s',
+        medium: '1s',
+        fast: '0.5s'
+      };
+      const speed = speeds[displaySettings.beatSpeed || 'medium'];
+      document.documentElement.style.setProperty('--beat-speed', speed);
+      
+      // הוספת אנימציות לאלמנטים
+      const beatClass = `beat-${animation}`;
+      
+      document.getElementById('displayTitle').classList.add(beatClass);
+      document.getElementById('statBox1').classList.add(beatClass);
+      document.getElementById('statBox2').classList.add(beatClass);
+      
+      const bgImg = document.getElementById('backgroundImage');
+      if (bgImg.style.display !== 'none' && animation !== 'glow') {
+        bgImg.classList.add(beatClass);
+      }
+      
+      // עדכון הקטגוריות
+      updateCategoryAnimations(beatClass);
+    }
+    
+    function updateCategoryAnimations(beatClass) {
+      document.querySelectorAll('.category-card').forEach(card => {
+        card.classList.add(beatClass);
+      });
+    }
+    
+    function playNewVolunteerSound() {
+      if (!audioEnabled) return;
+      
+      // בדיקה אם יש צליל מותאם
+      const customSound = localStorage.getItem('volunteerSound');
+      if (customSound && displaySettings.defaultSound !== 'none') {
+        const audio = document.getElementById('volunteerSoundAudio');
+        audio.src = customSound;
+        audio.volume = (displaySettings.volunteerSoundVolume || 80) / 100;
+        audio.play().catch(e => console.log('Sound play blocked'));
+        return;
+      }
+      
+      // צלילים מובנים
+      const soundType = displaySettings.defaultSound || 'applause';
+      if (soundType === 'none' || soundType === 'custom') return;
+      
+      switch(soundType) {
+        case 'applause':
+          playApplause();
+          break;
+        case 'fanfare':
+          playFanfare();
+          break;
+        case 'cheer':
+          playCheer();
+          break;
+      }
+    }
+    
+    function playApplause() {
+      if (!audioContext) return;
+      
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => {
+          const bufferSize = 4096;
+          const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          
+          for (let j = 0; j < bufferSize; j++) {
+            output[j] = Math.random() * 2 - 1;
+          }
+          
+          const noise = audioContext.createBufferSource();
+          noise.buffer = noiseBuffer;
+          
+          const filter = audioContext.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 800 + Math.random() * 2500;
+          
+          const gain = audioContext.createGain();
+          const volume = (displaySettings.volunteerSoundVolume || 80) / 100;
+          gain.gain.setValueAtTime(0.12 * volume, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+          
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioContext.destination);
+          
+          noise.start();
+          noise.stop(audioContext.currentTime + 0.15);
+        }, i * 40);
+      }
+    }
+    
+    function playFanfare() {
+      if (!audioContext) return;
+      
+      const notes = [
+        { freq: 523, time: 0, duration: 0.2 },
+        { freq: 659, time: 0.18, duration: 0.2 },
+        { freq: 784, time: 0.36, duration: 0.2 },
+        { freq: 1047, time: 0.54, duration: 0.6 }
+      ];
+      
+      const volume = (displaySettings.volunteerSoundVolume || 80) / 100;
+      
+      notes.forEach(note => {
+        setTimeout(() => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+          
+          osc.frequency.value = note.freq;
+          osc.type = 'triangle';
+          
+          gain.gain.setValueAtTime(0.2 * volume, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + note.duration);
+          
+          osc.start();
+          osc.stop(audioContext.currentTime + note.duration);
+        }, note.time * 1000);
+      });
+    }
+    
+    function playCheer() {
+      if (!audioContext) return;
+      
+      const volume = (displaySettings.volunteerSoundVolume || 80) / 100;
+      
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+          
+          osc.frequency.setValueAtTime(350, audioContext.currentTime);
+          osc.frequency.linearRampToValueAtTime(900, audioContext.currentTime + 0.35);
+          osc.type = 'sawtooth';
+          
+          gain.gain.setValueAtTime(0.08 * volume, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.35);
+          
+          osc.start();
+          osc.stop(audioContext.currentTime + 0.35);
+        }, i * 180);
+      }
+    }
+    
+    // טעינת נתונים
+    function loadData() {
+      areas = JSON.parse(localStorage.getItem('areas') || JSON.stringify([
+        { id: 'saturday', name: 'חוגים בשבת', color: '#667eea' },
+        { id: 'weekday', name: 'חוגים באמצע שבוע', color: '#48bb78' },
+        { id: 'private', name: 'התנדבות פרטית אחה"צ', color: '#ed8936' },
+        { id: 'trips', name: 'טיולים', color: '#f56565' }
+      ]));
+      
+      textSettings = JSON.parse(localStorage.getItem('textSettings') || JSON.stringify({
+        mainTitle: 'מערכת ניהול מתנדבות',
+        subtitle: 'מסך ניהול ושליטה',
+        displayTitle: 'מערכת ניהול מתנדבות',
+        goalText: 'אחוז יעד (100 מתנדבות)',
+        goalNumber: 100,
+        welcomeText: 'ברוכה הבאה!'
+      }));
+      
+      displaySettings = JSON.parse(localStorage.getItem('displaySettings') || JSON.stringify({
+        volunteerOrder: 'newest-first',
+        displayMode: 'shrink',
+        beatAnimation: 'pulse',
+        beatSpeed: 'medium',
+        defaultSound: 'applause',
+        bgMusicVolume: 50,
+        volunteerSoundVolume: 80
+      }));
+      
+      volunteers = JSON.parse(localStorage.getItem('volunteers') || '[]');
+      colors = JSON.parse(localStorage.getItem('colors') || '{}');
+      
+      // אתחול צבעים חסרים
+      areas.forEach(area => {
+        if (!colors[area.id]) {
+          colors[area.id] = area.color;
+        }
+      });
+      
+      const bgImage = localStorage.getItem('backgroundImage');
+      if (bgImage) {
+        document.getElementById('backgroundImage').src = bgImage;
+        document.getElementById('backgroundImage').style.display = 'block';
+      }
+      
+      document.getElementById('displayTitle').textContent = textSettings.displayTitle;
+      document.getElementById('welcomeText').textContent = textSettings.welcomeText;
+      document.getElementById('goalLabel').textContent = textSettings.goalText.replace(/\(\d+.*?\)/, '').trim() || 'אחוז יעד';
+      
+      // עדכון ווליום מוזיקת רקע אם משתנה
+      const bgAudio = document.getElementById('bgMusicAudio');
+      if (bgAudio.src) {
+        bgAudio.volume = (displaySettings.bgMusicVolume || 50) / 100;
+      }
+    }
+    
+    function updateDisplay() {
+      const total = volunteers.length;
+      const goalNumber = textSettings.goalNumber || 100;
+      const percentage = Math.min(Math.round((total / goalNumber) * 100), 100);
+      
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('percentage').textContent = percentage;
+      
+      renderCategories();
+      
+      // אם יש מתנדבת חדשה
+      if (total > lastVolunteerCount && lastVolunteerCount > 0) {
+        const newVolunteer = displaySettings.volunteerOrder === 'newest-first' ? volunteers[0] : volunteers[volunteers.length - 1];
+        showNewVolunteerPopup(newVolunteer);
+        createFireworks(newVolunteer.areas[0]);
+        playNewVolunteerSound();
+      }
+      
+      lastVolunteerCount = total;
+    }
+    
+    // רינדור קטגוריות
+    function renderCategories() {
+      const container = document.getElementById('categoriesContainer');
+      const order = displaySettings.volunteerOrder || 'newest-first';
+      const animation = displaySettings.beatAnimation || 'pulse';
+      const beatClass = animation !== 'none' && bgMusicPlaying ? `beat-${animation}` : '';
+      
+      container.innerHTML = areas.map(area => {
+        const areaVolunteers = volunteers.filter(v => v.areas.includes(area.id));
+        const sortedVolunteers = order === 'newest-first' ? [...areaVolunteers] : [...areaVolunteers].reverse();
+        const color = colors[area.id] || area.color;
+        
+        return `
+          <div class="category-card ${beatClass}" style="--card-color: ${color}40">
+            <div class="category-header" style="background: ${color}15; border-bottom: 3px solid ${color}">
+              <span class="category-title" style="background: ${color}">${area.name}</span>
+              <span class="category-count" style="color: ${color}">${areaVolunteers.length}</span>
+            </div>
+            <div class="volunteers-scroll">
+              ${sortedVolunteers.map((v, idx) => `
+                <div class="volunteer-name ${idx === 0 && order === 'newest-first' ? 'new' : ''}" style="border-color: ${color}">
+                  ${v.name}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // פופאפ מתנדבת חדשה
+    function showNewVolunteerPopup(volunteer) {
+      const popup = document.getElementById('popup');
+      const popupName = document.getElementById('popupName');
+      const popupAreas = document.getElementById('popupAreas');
+      
+      const mainColor = colors[volunteer.areas[0]] || '#667eea';
+      popupName.textContent = volunteer.name;
+      popupName.style.color = mainColor;
+      
+      popupAreas.innerHTML = volunteer.areas.map(areaId => {
+        const area = areas.find(a => a.id === areaId);
+        return area ? `<span class="area-badge" style="background: ${colors[areaId] || area.color}">${area.name}</span>` : '';
+      }).join('');
+      
+      popup.classList.add('active');
+      
+      setTimeout(() => {
+        popup.classList.remove('active');
+      }, 5000);
+    }
+    
+    // יצירת זיקוקים
+    function createFireworks(mainAreaId) {
+      const mainColor = colors[mainAreaId] || '#667eea';
+      const positions = [
+        { x: 20, y: 30 },
+        { x: 80, y: 30 },
+        { x: 50, y: 20 },
+        { x: 30, y: 50 },
+        { x: 70, y: 50 },
+        { x: 50, y: 70 }
+      ];
+      
+      positions.forEach((pos, index) => {
+        setTimeout(() => {
+          createSingleFirework(pos.x, pos.y, mainColor);
+        }, index * 200);
+      });
+    }
+    
+    function createSingleFirework(xPercent, yPercent, color) {
+      const firework = document.createElement('div');
+      firework.className = 'firework';
+      firework.style.left = xPercent + 'vw';
+      firework.style.top = yPercent + 'vh';
+      
+      const particleCount = 40;
+      const colors = [color, lightenColor(color, 30), darkenColor(color, 20), '#ffffff', '#ffd700'];
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'firework-particle';
+        
+        const angle = (i / particleCount) * 360;
+        const velocity = 80 + Math.random() * 120;
+        const tx = Math.cos(angle * Math.PI / 180) * velocity;
+        const ty = Math.sin(angle * Math.PI / 180) * velocity;
+        
+        particle.style.setProperty('--tx', tx + 'px');
+        particle.style.setProperty('--ty', ty + 'px');
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.width = (6 + Math.random() * 8) + 'px';
+        particle.style.height = particle.style.width;
+        particle.style.boxShadow = `0 0 ${10 + Math.random() * 10}px ${colors[0]}`;
+        
+        firework.appendChild(particle);
+      }
+      
+      document.body.appendChild(firework);
+      
+      setTimeout(() => {
+        firework.remove();
+      }, 1600);
+    }
+    
+    function lightenColor(color, percent) {
+      const num = parseInt(color.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.min(255, (num >> 16) + amt);
+      const G = Math.min(255, ((num >> 8) & 0x00FF) + amt);
+      const B = Math.min(255, (num & 0x0000FF) + amt);
+      return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+    
+    function darkenColor(color, percent) {
+      const num = parseInt(color.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.max(0, (num >> 16) - amt);
+      const G = Math.max(0, ((num >> 8) & 0x00FF) - amt);
+      const B = Math.max(0, (num & 0x0000FF) - amt);
+      return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+    
+    // האזנה לעדכונים
+    function listenForUpdates() {
+      setInterval(() => {
+        const lastUpdate = localStorage.getItem('lastUpdate');
+        if (lastUpdate && lastUpdate !== window.lastKnownUpdate) {
+          window.lastKnownUpdate = lastUpdate;
+          loadData();
+          updateDisplay();
+          
+          // עדכון אנימציות אם צריך
+          if (bgMusicPlaying) {
+            const animation = displaySettings.beatAnimation || 'pulse';
+            if (animation !== 'none') {
+              updateCategoryAnimations(`beat-${animation}`);
+            }
+          }
+        }
+      }, 500);
+    }
+    
+    // אתחול
+    loadData();
+    lastVolunteerCount = volunteers.length;
+    updateDisplay();
+    listenForUpdates();
+  </script>
+</body>
+</html>

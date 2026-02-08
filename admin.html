@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת ניהול מתנדבות - ניהול</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      direction: rtl;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      color: #1a202c;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #48bb78;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #38a169;
+      transform: translateY(-2px);
+    }
+    
+    .btn-display {
+      background: #ed8936;
+      color: white;
+    }
+    
+    .btn-display:hover {
+      background: #dd6b20;
+      transform: translateY(-2px);
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 25px;
+      border-radius: 15px;
+      color: white;
+    }
+    
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+    
+    .progress-bar {
+      background: rgba(255, 255, 255, 0.3);
+      height: 10px;
+      border-radius: 5px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      background: white;
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.5s;
+    }
+    
+    .form-section {
+      background: #f7fafc;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2d3748;
+    }
+    
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+    
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .checkbox-item:hover {
+      border-color: #667eea;
+    }
+    
+    .checkbox-item.checked {
+      background: #f0f4ff;
+      border-color: #667eea;
+    }
+    
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    
+    .settings-section {
+      background: #f0fff4;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border: 2px solid #48bb78;
+      display: none;
+    }
+    
+    .settings-section.active {
+      display: block;
+    }
+    
+    .settings-section h2 {
+      color: #276749;
+      margin-bottom: 20px;
+    }
+    
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    
+    input[type="color"] {
+      width: 60px;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    input[type="file"] {
+      padding: 10px;
+      border: 2px dashed #e2e8f0;
+      border-radius: 8px;
+      width: 100%;
+      cursor: pointer;
+    }
+    
+    .volunteers-list {
+      background: #f7fafc;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .volunteer-item {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-right: 4px solid #667eea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .volunteer-content {
+      flex: 1;
+    }
+    
+    .volunteer-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .volunteer-areas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .area-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: white;
+    }
+    
+    .btn-delete-volunteer {
+      background: #f56565;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-right: 10px;
+    }
+    
+    .btn-delete-volunteer:hover {
+      background: #c53030;
+      transform: scale(1.05);
+    }
+    
+    .edit-section {
+      background: #fff5f5;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border: 2px solid #fc8181;
+      display: none;
+    }
+    
+    .edit-section.active {
+      display: block;
+    }
+    
+    .edit-section h2 {
+      color: #c53030;
+      margin-bottom: 20px;
+    }
+    
+    .edit-grid {
+      display: grid;
+      gap: 15px;
+    }
+    
+    .edit-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    
+    .edit-item label {
+      min-width: 150px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 0;
+    }
+    
+    .edit-item input, .edit-item select {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    .edit-item input:focus {
+      outline: none;
+      border-color: #fc8181;
+    }
+    
+    .category-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .category-edit-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr 100px 80px;
+      gap: 10px;
+      align-items: center;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    
+    .btn-small {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    
+    .btn-delete {
+      background: #f56565;
+      color: white;
+    }
+    
+    .btn-delete:hover {
+      background: #c53030;
+    }
+    
+    .btn-add-category {
+      background: #48bb78;
+      color: white;
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    
+    .btn-add-category:hover {
+      background: #38a169;
+    }
+    
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .category-card {
+      padding: 20px;
+      border-radius: 10px;
+      color: white;
+      text-align: center;
+    }
+    
+    .category-count {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .category-name {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .display-settings {
+      background: #ebf8ff;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border: 2px solid #4299e1;
+      display: none;
+    }
+    
+    .display-settings.active {
+      display: block;
+    }
+    
+    .display-settings h2 {
+      color: #2b6cb0;
+      margin-bottom: 20px;
+    }
+    
+    .upload-preview {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f7fafc;
+      border-radius: 8px;
+      display: none;
+    }
+    
+    .upload-preview.active {
+      display: block;
+    }
+    
+    .upload-preview audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    .file-label {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .file-label:hover {
+      background: #5568d3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="mainTitle">מערכת ניהול מתנדבות</h1>
+    <p class="subtitle" id="subtitle">מסך ניהול ושליטה</p>
+    
+    <div class="top-actions">
+      <button class="btn btn-display" onclick="openDisplay()">פתח מסך הקרנה</button>
+      <button class="btn btn-secondary" onclick="exportToExcel()">ייצא לאקסל</button>
+      <button class="btn btn-primary" onclick="toggleSection('colorSettings')">הגדרות צבעים</button>
+      <button class="btn btn-primary" onclick="toggleSection('textEditSection')">עריכת טקסטים</button>
+      <button class="btn btn-primary" onclick="toggleSection('categoryEditSection')">עריכת קטגוריות</button>
+      <button class="btn btn-primary" onclick="toggleSection('displaySettings')">הגדרות תצוגה</button>
+      <button class="btn btn-primary" onclick="toggleSection('musicSettings')">הגדרות מוזיקה</button>
+      <button class="btn btn-primary" onclick="document.getElementById('bgUpload').click()">העלה רקע</button>
+      <input type="file" id="bgUpload" accept="image/*" style="display: none;" onchange="uploadBackground(event)">
+    </div>
+    
+    <!-- הגדרות צבעים -->
+    <div id="colorSettings" class="settings-section">
+      <h2>הגדרות צבעים לקטגוריות</h2>
+      <div id="colorItems"></div>
+    </div>
+    
+    <!-- עריכת טקסטים -->
+    <div id="textEditSection" class="edit-section">
+      <h2>עריכת כותרות וטקסטים</h2>
+      <div class="edit-grid">
+        <div class="edit-item">
+          <label>כותרת ראשית:</label>
+          <input type="text" id="editMainTitle" value="מערכת ניהול מתנדבות">
+        </div>
+        <div class="edit-item">
+          <label>תת כותרת - ניהול:</label>
+          <input type="text" id="editSubtitle" value="מסך ניהול ושליטה">
+        </div>
+        <div class="edit-item">
+          <label>כותרת מסך הקרנה:</label>
+          <input type="text" id="editDisplayTitle" value="מערכת ניהול מתנדבות">
+        </div>
+        <div class="edit-item">
+          <label>טקסט יעד:</label>
+          <input type="text" id="editGoalText" value="אחוז יעד (100 מתנדבות)">
+        </div>
+        <div class="edit-item">
+          <label>מספר יעד:</label>
+          <input type="number" id="editGoalNumber" value="100" min="1">
+        </div>
+        <div class="edit-item">
+          <label>טקסט ברכה:</label>
+          <input type="text" id="editWelcomeText" value="ברוכה הבאה!">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveTextSettings()" style="width: 100%; margin-top: 15px;">
+        שמור שינויים
+      </button>
+    </div>
+    
+    <!-- עריכת קטגוריות -->
+    <div id="categoryEditSection" class="edit-section">
+      <h2>ניהול קטגוריות</h2>
+      <div class="category-edit-list" id="categoryEditList"></div>
+      <button class="btn btn-add-category btn-small" onclick="addNewCategory()">
+        + הוסף קטגוריה חדשה
+      </button>
+    </div>
+    
+    <!-- הגדרות תצוגה -->
+    <div id="displaySettings" class="display-settings">
+      <h2>הגדרות תצוגת מסך הקרנה</h2>
+      <div class="edit-grid">
+        <div class="edit-item">
+          <label>סדר מתנדבות חדשות:</label>
+          <select id="volunteerOrder" onchange="saveDisplaySettings()">
+            <option value="newest-first">חדשות למעלה</option>
+            <option value="oldest-first">ישנות למעלה</option>
+          </select>
+        </div>
+        <div class="edit-item">
+          <label>התאמה לגודל מסך:</label>
+          <select id="displayMode" onchange="saveDisplaySettings()">
+            <option value="shrink">הקטן להתאמה</option>
+            <option value="scroll">אפשר גלילה בתוך קטגוריה</option>
+          </select>
+        </div>
+        <div class="edit-item">
+          <label>אנימציות לקצב:</label>
+          <select id="beatAnimation" onchange="saveDisplaySettings()">
+            <option value="pulse">פעימה (הגדלה והקטנה)</option>
+            <option value="glow">זוהר</option>
+            <option value="shake">רעידה קלה</option>
+            <option value="none">ללא</option>
+          </select>
+        </div>
+        <div class="edit-item">
+          <label>מהירות אנימציה:</label>
+          <select id="beatSpeed" onchange="saveDisplaySettings()">
+            <option value="slow">איטית</option>
+            <option value="medium">בינונית</option>
+            <option value="fast">מהירה</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <!-- הגדרות מוזיקה -->
+    <div id="musicSettings" class="settings-section">
+      <h2>הגדרות מוזיקה וצלילים</h2>
+      <div class="edit-grid">
+        <div class="edit-item" style="flex-direction: column; align-items: stretch;">
+          <label>מוזיקת רקע (mp3/wav):</label>
+          <label class="file-label">
+            בחר קובץ מוזיקה
+            <input type="file" accept="audio/*" style="display: none;" onchange="uploadBackgroundMusic(event)">
+          </label>
+          <div id="bgMusicPreview" class="upload-preview">
+            <span id="bgMusicName"></span>
+            <audio id="bgMusicPlayer" controls></audio>
+            <button class="btn btn-delete btn-small" onclick="removeBackgroundMusic()" style="margin-top: 10px;">הסר מוזיקת רקע</button>
+          </div>
+        </div>
+        <div class="edit-item" style="flex-direction: column; align-items: stretch;">
+          <label>צליל הוספת מתנדבת (mp3/wav):</label>
+          <label class="file-label">
+            בחר קובץ צליל
+            <input type="file" accept="audio/*" style="display: none;" onchange="uploadVolunteerSound(event)">
+          </label>
+          <div id="volunteerSoundPreview" class="upload-preview">
+            <span id="volunteerSoundName"></span>
+            <audio id="volunteerSoundPlayer" controls></audio>
+            <button class="btn btn-delete btn-small" onclick="removeVolunteerSound()" style="margin-top: 10px;">הסר צליל</button>
+          </div>
+        </div>
+        <div class="edit-item">
+          <label>צליל ברירת מחדל:</label>
+          <select id="defaultSound" onchange="saveDisplaySettings()">
+            <option value="applause">מחיאות כפיים</option>
+            <option value="fanfare">פנפרה</option>
+            <option value="cheer">קריאות עידוד</option>
+            <option value="custom">מוזיקה מותאמת בלבד</option>
+            <option value="none">ללא</option>
+          </select>
+        </div>
+        <div class="edit-item">
+          <label>עוצמת מוזיקת רקע:</label>
+          <input type="range" id="bgMusicVolume" min="0" max="100" value="50" onchange="saveDisplaySettings()">
+          <span id="bgMusicVolumeValue">50%</span>
+        </div>
+        <div class="edit-item">
+          <label>עוצמת צליל מתנדבת:</label>
+          <input type="range" id="volunteerSoundVolume" min="0" max="100" value="80" onchange="saveDisplaySettings()">
+          <span id="volunteerSoundVolumeValue">80%</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- סטטיסטיקות -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">סך הכל מתנדבות</div>
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="goalLabel">אחוז יעד (100 מתנדבות)</div>
+        <div class="stat-value"><span id="percentage">0</span>%</div>
+      </div>
+    </div>
+    
+    <!-- סיווג לפי תחומים -->
+    <div class="volunteers-list">
+      <h2 style="margin-bottom: 20px;">סיווג לפי תחומי עניין</h2>
+      <div id="categoriesGrid" class="categories-grid"></div>
+    </div>
+    
+    <!-- טופס הרשמה -->
+    <div class="form-section">
+      <h2 style="margin-bottom: 20px;">+ הוספת מתנדבת חדשה</h2>
+      <form onsubmit="addVolunteer(event)">
+        <div class="form-group">
+          <label>שם המתנדבת</label>
+          <input type="text" id="volunteerName" placeholder="הזן שם מלא" required>
+        </div>
+        
+        <div class="form-group">
+          <label>בחר תחומי עניין (ניתן לבחור מספר)</label>
+          <div class="checkbox-group" id="checkboxGroup"></div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+          הוסף מתנדבת
+        </button>
+      </form>
+    </div>
+    
+    <!-- רשימת מתנדבות -->
+    <div class="volunteers-list">
+      <h2 style="margin-bottom: 20px;">רשימת מתנדבות</h2>
+      <div id="volunteersList"></div>
+    </div>
+  </div>
+
+  <script>
+    // נתונים ראשוניים
+    let areas = JSON.parse(localStorage.getItem('areas') || JSON.stringify([
+      { id: 'saturday', name: 'חוגים בשבת', color: '#667eea' },
+      { id: 'weekday', name: 'חוגים באמצע שבוע', color: '#48bb78' },
+      { id: 'private', name: 'התנדבות פרטית אחה"צ', color: '#ed8936' },
+      { id: 'trips', name: 'טיולים', color: '#f56565' }
+    ]));
+    
+    let textSettings = JSON.parse(localStorage.getItem('textSettings') || JSON.stringify({
+      mainTitle: 'מערכת ניהול מתנדבות',
+      subtitle: 'מסך ניהול ושליטה',
+      displayTitle: 'מערכת ניהול מתנדבות',
+      goalText: 'אחוז יעד (100 מתנדבות)',
+      goalNumber: 100,
+      welcomeText: 'ברוכה הבאה!'
+    }));
+    
+    let displaySettings = JSON.parse(localStorage.getItem('displaySettings') || JSON.stringify({
+      volunteerOrder: 'newest-first',
+      displayMode: 'shrink',
+      beatAnimation: 'pulse',
+      beatSpeed: 'medium',
+      defaultSound: 'applause',
+      bgMusicVolume: 50,
+      volunteerSoundVolume: 80
+    }));
+    
+    // טעינת נתונים מ-localStorage
+    let volunteers = JSON.parse(localStorage.getItem('volunteers') || '[]');
+    let colors = JSON.parse(localStorage.getItem('colors') || '{}');
+    let backgroundImage = localStorage.getItem('backgroundImage') || '';
+    
+    // אתחול צבעים מהקטגוריות אם חסרים
+    areas.forEach(area => {
+      if (!colors[area.id]) {
+        colors[area.id] = area.color;
+      }
+    });
+    localStorage.setItem('colors', JSON.stringify(colors));
+    
+    // אתחול
+    function init() {
+      applyTextSettings();
+      applyDisplaySettings();
+      renderCheckboxes();
+      renderColorSettings();
+      updateStats();
+      renderCategories();
+      renderVolunteersList();
+      renderCategoryEditList();
+      loadMusicPreviews();
+    }
+    
+    function loadMusicPreviews() {
+      const bgMusic = localStorage.getItem('backgroundMusic');
+      const bgMusicName = localStorage.getItem('backgroundMusicName');
+      if (bgMusic) {
+        document.getElementById('bgMusicPreview').classList.add('active');
+        document.getElementById('bgMusicName').textContent = bgMusicName || 'מוזיקת רקע';
+        document.getElementById('bgMusicPlayer').src = bgMusic;
+      }
+      
+      const volunteerSound = localStorage.getItem('volunteerSound');
+      const volunteerSoundName = localStorage.getItem('volunteerSoundName');
+      if (volunteerSound) {
+        document.getElementById('volunteerSoundPreview').classList.add('active');
+        document.getElementById('volunteerSoundName').textContent = volunteerSoundName || 'צליל מתנדבת';
+        document.getElementById('volunteerSoundPlayer').src = volunteerSound;
+      }
+      
+      // עדכון ערכי הווליום
+      document.getElementById('bgMusicVolume').value = displaySettings.bgMusicVolume || 50;
+      document.getElementById('bgMusicVolumeValue').textContent = (displaySettings.bgMusicVolume || 50) + '%';
+      document.getElementById('volunteerSoundVolume').value = displaySettings.volunteerSoundVolume || 80;
+      document.getElementById('volunteerSoundVolumeValue').textContent = (displaySettings.volunteerSoundVolume || 80) + '%';
+    }
+    
+    function uploadBackgroundMusic(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          localStorage.setItem('backgroundMusic', e.target.result);
+          localStorage.setItem('backgroundMusicName', file.name);
+          document.getElementById('bgMusicPreview').classList.add('active');
+          document.getElementById('bgMusicName').textContent = file.name;
+          document.getElementById('bgMusicPlayer').src = e.target.result;
+          broadcastUpdate();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    
+    function removeBackgroundMusic() {
+      localStorage.removeItem('backgroundMusic');
+      localStorage.removeItem('backgroundMusicName');
+      document.getElementById('bgMusicPreview').classList.remove('active');
+      document.getElementById('bgMusicPlayer').src = '';
+      broadcastUpdate();
+    }
+    
+    function uploadVolunteerSound(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          localStorage.setItem('volunteerSound', e.target.result);
+          localStorage.setItem('volunteerSoundName', file.name);
+          document.getElementById('volunteerSoundPreview').classList.add('active');
+          document.getElementById('volunteerSoundName').textContent = file.name;
+          document.getElementById('volunteerSoundPlayer').src = e.target.result;
+          broadcastUpdate();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    
+    function removeVolunteerSound() {
+      localStorage.removeItem('volunteerSound');
+      localStorage.removeItem('volunteerSoundName');
+      document.getElementById('volunteerSoundPreview').classList.remove('active');
+      document.getElementById('volunteerSoundPlayer').src = '';
+      broadcastUpdate();
+    }
+    
+    // רינדור תיבות סימון
+    function renderCheckboxes() {
+      const container = document.getElementById('checkboxGroup');
+      container.innerHTML = areas.map(area => `
+        <div class="checkbox-item" onclick="toggleCheckbox('${area.id}')" id="checkbox-${area.id}" style="border-color: ${colors[area.id]}">
+          <span style="color: ${colors[area.id]}; font-weight: 600;">${area.name}</span>
+          <input type="checkbox" id="check-${area.id}" onclick="event.stopPropagation()">
+        </div>
+      `).join('');
+    }
+    
+    function toggleCheckbox(areaId) {
+      const checkbox = document.getElementById(`check-${areaId}`);
+      const item = document.getElementById(`checkbox-${areaId}`);
+      checkbox.checked = !checkbox.checked;
+      item.classList.toggle('checked', checkbox.checked);
+    }
+    
+    // רינדור הגדרות צבעים
+    function renderColorSettings() {
+      const container = document.getElementById('colorItems');
+      container.innerHTML = areas.map(area => `
+        <div class="color-item">
+          <span style="font-weight: 600;">${area.name}</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 30px; height: 30px; background: ${colors[area.id]}; border-radius: 6px;"></div>
+            <input type="color" value="${colors[area.id]}" onchange="updateColor('${area.id}', this.value)">
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function updateColor(areaId, color) {
+      colors[areaId] = color;
+      // גם לעדכן ב-areas
+      const area = areas.find(a => a.id === areaId);
+      if (area) area.color = color;
+      
+      localStorage.setItem('colors', JSON.stringify(colors));
+      localStorage.setItem('areas', JSON.stringify(areas));
+      
+      renderCheckboxes();
+      renderColorSettings();
+      renderCategories();
+      renderVolunteersList();
+      renderCategoryEditList();
+      broadcastUpdate();
+    }
+    
+    function toggleSection(sectionId) {
+      const sections = ['colorSettings', 'textEditSection', 'categoryEditSection', 'displaySettings', 'musicSettings'];
+      sections.forEach(id => {
+        const section = document.getElementById(id);
+        if (id === sectionId) {
+          section.classList.toggle('active');
+        } else {
+          section.classList.remove('active');
+        }
+      });
+      
+      if (sectionId === 'categoryEditSection') {
+        renderCategoryEditList();
+      }
+    }
+    
+    // הוספת מתנדבת
+    function addVolunteer(event) {
+      event.preventDefault();
+      const name = document.getElementById('volunteerName').value.trim();
+      const selectedAreas = areas.filter(area => 
+        document.getElementById(`check-${area.id}`).checked
+      ).map(a => a.id);
+      
+      if (!name || selectedAreas.length === 0) {
+        alert('אנא מלא שם ובחר לפחות תחום עניין אחד');
+        return;
+      }
+      
+      const volunteer = {
+        id: Date.now(),
+        name,
+        areas: selectedAreas,
+        timestamp: new Date().toISOString()
+      };
+      
+      volunteers.unshift(volunteer);
+      localStorage.setItem('volunteers', JSON.stringify(volunteers));
+      
+      // איפוס הטופס
+      document.getElementById('volunteerName').value = '';
+      areas.forEach(area => {
+        document.getElementById(`check-${area.id}`).checked = false;
+        document.getElementById(`checkbox-${area.id}`).classList.remove('checked');
+      });
+      
+      updateStats();
+      renderCategories();
+      renderVolunteersList();
+      broadcastUpdate();
+    }
+    
+    // מחיקת מתנדבת
+    function deleteVolunteer(id) {
+      if (confirm('האם אתה בטוח שברצונך למחוק מתנדבת זו?')) {
+        volunteers = volunteers.filter(v => v.id !== id);
+        localStorage.setItem('volunteers', JSON.stringify(volunteers));
+        updateStats();
+        renderCategories();
+        renderVolunteersList();
+        broadcastUpdate();
+      }
+    }
+    
+    // עדכון סטטיסטיקות
+    function updateStats() {
+      const total = volunteers.length;
+      const goalNumber = textSettings.goalNumber || 100;
+      const percentage = Math.min(Math.round((total / goalNumber) * 100), 100);
+      
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('percentage').textContent = percentage;
+      document.getElementById('progressBar').style.width = percentage + '%';
+    }
+    
+    // רינדור קטגוריות
+    function renderCategories() {
+      const container = document.getElementById('categoriesGrid');
+      container.innerHTML = areas.map(area => {
+        const count = volunteers.filter(v => v.areas.includes(area.id)).length;
+        return `
+          <div class="category-card" style="background: ${colors[area.id]}">
+            <div class="category-count">${count}</div>
+            <div class="category-name">${area.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // רינדור רשימת מתנדבות
+    function renderVolunteersList() {
+      const container = document.getElementById('volunteersList');
+      if (volunteers.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #718096;">אין מתנדבות עדיין</p>';
+        return;
+      }
+      
+      container.innerHTML = volunteers.map(volunteer => `
+        <div class="volunteer-item" style="border-color: ${colors[volunteer.areas[0]]}">
+          <div class="volunteer-content">
+            <div class="volunteer-name">${volunteer.name}</div>
+            <div class="volunteer-areas">
+              ${volunteer.areas.map(areaId => {
+                const area = areas.find(a => a.id === areaId);
+                return area ? `<span class="area-badge" style="background: ${colors[areaId]}">${area.name}</span>` : '';
+              }).join('')}
+            </div>
+          </div>
+          <button class="btn-delete-volunteer" onclick="deleteVolunteer(${volunteer.id})">מחק</button>
+        </div>
+      `).join('');
+    }
+    
+    // רינדור רשימת עריכת קטגוריות
+    function renderCategoryEditList() {
+      const container = document.getElementById('categoryEditList');
+      container.innerHTML = areas.map((area, index) => `
+        <div class="category-edit-item">
+          <input type="text" value="${area.name}" onchange="updateCategoryName(${index}, this.value)" placeholder="שם הקטגוריה">
+          <input type="text" value="${area.id}" onchange="updateCategoryId(${index}, this.value)" placeholder="מזהה (באנגלית)">
+          <input type="color" value="${colors[area.id] || area.color}" onchange="updateCategoryColor(${index}, this.value)">
+          <button class="btn-small btn-delete" onclick="deleteCategory(${index})">מחק</button>
+        </div>
+      `).join('');
+    }
+    
+    function updateCategoryName(index, name) {
+      areas[index].name = name;
+      localStorage.setItem('areas', JSON.stringify(areas));
+      renderCheckboxes();
+      renderColorSettings();
+      renderCategories();
+      renderVolunteersList();
+      broadcastUpdate();
+    }
+    
+    function updateCategoryId(index, newId) {
+      const oldId = areas[index].id;
+      areas[index].id = newId;
+      
+      // העברת הצבע למזהה החדש
+      colors[newId] = colors[oldId];
+      delete colors[oldId];
+      
+      // עדכון מתנדבות
+      volunteers.forEach(v => {
+        const idx = v.areas.indexOf(oldId);
+        if (idx !== -1) v.areas[idx] = newId;
+      });
+      
+      localStorage.setItem('areas', JSON.stringify(areas));
+      localStorage.setItem('colors', JSON.stringify(colors));
+      localStorage.setItem('volunteers', JSON.stringify(volunteers));
+      
+      renderCheckboxes();
+      renderColorSettings();
+      renderCategories();
+      renderVolunteersList();
+      broadcastUpdate();
+    }
+    
+    function updateCategoryColor(index, color) {
+      const areaId = areas[index].id;
+      areas[index].color = color;
+      colors[areaId] = color;
+      
+      localStorage.setItem('areas', JSON.stringify(areas));
+      localStorage.setItem('colors', JSON.stringify(colors));
+      
+      renderCheckboxes();
+      renderColorSettings();
+      renderCategories();
+      renderVolunteersList();
+      broadcastUpdate();
+    }
+    
+    function deleteCategory(index) {
+      if (areas.length <= 1) {
+        alert('חייבת להיות לפחות קטגוריה אחת');
+        return;
+      }
+      
+      if (confirm('האם אתה בטוח? מתנדבות שנרשמו לקטגוריה זו יאבדו את הסיווג הזה.')) {
+        const areaId = areas[index].id;
+        areas.splice(index, 1);
+        delete colors[areaId];
+        
+        // הסרת הקטגוריה מהמתנדבות
+        volunteers.forEach(v => {
+          v.areas = v.areas.filter(a => a !== areaId);
+        });
+        // הסרת מתנדבות ללא קטגוריות
+        volunteers = volunteers.filter(v => v.areas.length > 0);
+        
+        localStorage.setItem('areas', JSON.stringify(areas));
+        localStorage.setItem('colors', JSON.stringify(colors));
+        localStorage.setItem('volunteers', JSON.stringify(volunteers));
+        
+        renderCheckboxes();
+        renderColorSettings();
+        renderCategories();
+        renderVolunteersList();
+        renderCategoryEditList();
+        updateStats();
+        broadcastUpdate();
+      }
+    }
+    
+    function addNewCategory() {
+      const newId = 'category_' + Date.now();
+      const newArea = {
+        id: newId,
+        name: 'קטגוריה חדשה',
+        color: '#9f7aea'
+      };
+      
+      areas.push(newArea);
+      colors[newId] = newArea.color;
+      
+      localStorage.setItem('areas', JSON.stringify(areas));
+      localStorage.setItem('colors', JSON.stringify(colors));
+      
+      renderCheckboxes();
+      renderColorSettings();
+      renderCategories();
+      renderCategoryEditList();
+      broadcastUpdate();
+    }
+    
+    // הגדרות טקסט
+    function applyTextSettings() {
+      document.getElementById('mainTitle').textContent = textSettings.mainTitle;
+      document.getElementById('subtitle').textContent = textSettings.subtitle;
+      document.getElementById('goalLabel').textContent = textSettings.goalText;
+      
+      document.getElementById('editMainTitle').value = textSettings.mainTitle;
+      document.getElementById('editSubtitle').value = textSettings.subtitle;
+      document.getElementById('editDisplayTitle').value = textSettings.displayTitle;
+      document.getElementById('editGoalText').value = textSettings.goalText;
+      document.getElementById('editGoalNumber').value = textSettings.goalNumber;
+      document.getElementById('editWelcomeText').value = textSettings.welcomeText;
+    }
+    
+    function saveTextSettings() {
+      textSettings = {
+        mainTitle: document.getElementById('editMainTitle').value,
+        subtitle: document.getElementById('editSubtitle').value,
+        displayTitle: document.getElementById('editDisplayTitle').value,
+        goalText: document.getElementById('editGoalText').value,
+        goalNumber: parseInt(document.getElementById('editGoalNumber').value) || 100,
+        welcomeText: document.getElementById('editWelcomeText').value
+      };
+      
+      localStorage.setItem('textSettings', JSON.stringify(textSettings));
+      applyTextSettings();
+      updateStats();
+      broadcastUpdate();
+      alert('ההגדרות נשמרו בהצלחה!');
+    }
+    
+    // הגדרות תצוגה
+    function applyDisplaySettings() {
+      document.getElementById('volunteerOrder').value = displaySettings.volunteerOrder || 'newest-first';
+      document.getElementById('displayMode').value = displaySettings.displayMode || 'shrink';
+      document.getElementById('beatAnimation').value = displaySettings.beatAnimation || 'pulse';
+      document.getElementById('beatSpeed').value = displaySettings.beatSpeed || 'medium';
+      document.getElementById('defaultSound').value = displaySettings.defaultSound || 'applause';
+      
+      // עדכון תצוגת ווליום
+      const bgVol = document.getElementById('bgMusicVolume');
+      const volVol = document.getElementById('volunteerSoundVolume');
+      if (bgVol) {
+        bgVol.value = displaySettings.bgMusicVolume || 50;
+        document.getElementById('bgMusicVolumeValue').textContent = bgVol.value + '%';
+      }
+      if (volVol) {
+        volVol.value = displaySettings.volunteerSoundVolume || 80;
+        document.getElementById('volunteerSoundVolumeValue').textContent = volVol.value + '%';
+      }
+    }
+    
+    function saveDisplaySettings() {
+      displaySettings = {
+        volunteerOrder: document.getElementById('volunteerOrder').value,
+        displayMode: document.getElementById('displayMode').value,
+        beatAnimation: document.getElementById('beatAnimation').value,
+        beatSpeed: document.getElementById('beatSpeed').value,
+        defaultSound: document.getElementById('defaultSound').value,
+        bgMusicVolume: parseInt(document.getElementById('bgMusicVolume').value),
+        volunteerSoundVolume: parseInt(document.getElementById('volunteerSoundVolume').value)
+      };
+      
+      document.getElementById('bgMusicVolumeValue').textContent = displaySettings.bgMusicVolume + '%';
+      document.getElementById('volunteerSoundVolumeValue').textContent = displaySettings.volunteerSoundVolume + '%';
+      
+      localStorage.setItem('displaySettings', JSON.stringify(displaySettings));
+      broadcastUpdate();
+    }
+    
+    // העלאת רקע
+    function uploadBackground(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          localStorage.setItem('backgroundImage', e.target.result);
+          broadcastUpdate();
+          alert('תמונת הרקע הועלתה בהצלחה!');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    
+    // ייצוא לאקסל
+    function exportToExcel() {
+      let csv = '\uFEFF'; // BOM for Hebrew
+      csv += 'שם המתנדבת,תחומי התנדבות,תאריך הרשמה\n';
+      
+      volunteers.forEach(v => {
+        const areaNames = v.areas.map(areaId => {
+          const area = areas.find(a => a.id === areaId);
+          return area ? area.name : areaId;
+        }).join(' | ');
+        
+        const date = new Date(v.timestamp).toLocaleDateString('he-IL');
+        csv += `"${v.name}","${areaNames}","${date}"\n`;
+      });
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'volunteers_' + new Date().toISOString().split('T')[0] + '.csv';
+      link.click();
+    }
+    
+    // פתיחת מסך הקרנה
+    function openDisplay() {
+      window.open('display.html', '_blank');
+    }
+    
+    // שידור עדכונים
+    function broadcastUpdate() {
+      localStorage.setItem('lastUpdate', Date.now().toString());
+    }
+    
+    // אתחול
+    init();
+  </script>
+</body>
+</html>
